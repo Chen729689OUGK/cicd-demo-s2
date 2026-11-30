@@ -36,10 +36,18 @@ jobs:
                 exit 1
             - name: Vérifier le calcul TTC
               run: |
-                set -o pipefail
-                curl -fsS 'http://127.0.0.1:3000/api/calcul/ttc?prix=100&tva=20' | 
-                node -e 'const res = JSON.parse(require("fs").readFileSync(0, "utf-8")); 
-                                              if (res.ttc !== 120) { console.error("Erreur de calcul TTC"); process.exit(1); }'
+                  set -o pipefail
+                  response=$(curl -fsS 'http://127.0.0.1:3000/api/calcul/ttc?prix=100&tva=20')
+                  echo "Réponse reçue : $response"
+                  echo "$response" | node -e '
+                    const res = JSON.parse(require("fs").readFileSync(0, "utf-8"));
+                    console.log("ttc =", res.ttc, typeof res.ttc);
+                    if (Number(res.ttc) !== 120) {
+                      console.error("Erreur de calcul TTC");
+                      process.exit(1);
+                    }
+                    console.log("Calcul TTC OK");
+                  '
             
             - name: Publier l'image testée dans GHCR
               if: github.event_name == 'push'
