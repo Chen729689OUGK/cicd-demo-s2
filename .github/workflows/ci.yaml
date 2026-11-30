@@ -37,8 +37,23 @@ jobs:
             - name: Vérifier le calcul TTC
               run: |
                 set -o pipefail
-                curl -fsS 'http://127.0.0.1:3000/api/calcul/ttc?prix=100&tva=20' | grep -F '"prixTTC":120'
+                curl -fsS 'http://127.0.0.1:3000/api/calcul/ttc?prix=100&tva=20' | 
+                node -e 'const res = JSON.parse(require("fs").readFileSync(0, "utf-8")); 
+                                                if (res.ttc !== 120) { console.error("Erreur de calcul TTC"); process.exit(1); }'
+            
+            - name: Publier l'image testee dans GHCR
+              if: github.event_name == 'push'
+              shell: bash
+              env:
+                GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                image="ghcr.io/${GITHUB_REPOSITORY,,,}:${GITHUB_SHA}"
+                printf "%s" "$GHCR_TOKEN" |
+                  docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+                docker tag cicd-demo-s2:ci "$image"
+                docker push "$image"
+                printf "Image publiée : %s\n" "$image"
+                                                 
             - name: Nettoyer
               if: always()
               run: docker rm -f cicd-demo-s2-ci || true
-              
