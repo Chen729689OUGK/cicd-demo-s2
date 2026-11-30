@@ -56,14 +56,21 @@ jobs:
               if: github.event_name == 'push'
               shell: bash
               env:
-                  GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                  image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
-                  echo "$GHCR_TOKEN" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
-                  docker tag cicd-demo-s2:ci "$image"
-                  docker push "$image"
-                  echo "Image publiée : $image"
-                                                 
+                image="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+                echo "$GHCR_TOKEN" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+
+                docker tag cicd-demo-s2:ci "$image:${GITHUB_SHA}"
+                docker tag cicd-demo-s2:ci "$image:latest"
+
+                docker push "$image:${GITHUB_SHA}"
+                docker push "$image:latest"
+
+                echo "Image publiée : $image:${GITHUB_SHA}"
+                echo "Image publiée : $image:latest"
+
             - name: Nettoyer
               if: always()
               run: docker rm -f cicd-demo-s2-ci || true
