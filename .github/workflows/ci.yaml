@@ -34,6 +34,7 @@ jobs:
                 done
                 docker logs cicd-demo-s2-ci
                 exit 1
+            
             - name: Vérifier le calcul TTC
               run: |
                   set -o pipefail
@@ -41,13 +42,14 @@ jobs:
                   echo "Réponse reçue : $response"
                   echo "$response" | node -e '
                     const res = JSON.parse(require("fs").readFileSync(0, "utf-8"));
-                    console.log("ttc =", res.ttc, typeof res.ttc);
-                    if (Number(res.ttc) !== 120) {
+                    console.log("prixTTC =", res.prixTTC, typeof res.prixTTC);
+                    if (Number(res.prixTTC) !== 120) {
                       console.error("Erreur de calcul TTC");
                       process.exit(1);
                     }
                     console.log("Calcul TTC OK");
                   '
+
             
             - name: Publier l'image testée dans GHCR
               if: github.event_name == 'push'
